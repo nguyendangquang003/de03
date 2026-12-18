@@ -1,0 +1,41 @@
+services:
+  app:
+    image: nguyendangquang17/bookstore:1.0
+    build: .
+    container_name: de03_bookstore_web
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      DB_NAME: bookstore_vn
+      DB_USER: root
+      DB_PASS: "123456"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - bookstore-net
+
+  db:
+    image: mysql:8.0
+    container_name: de03_bookstore_mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: "123456"
+      MYSQL_DATABASE: bookstore_vn
+    volumes:
+      - bookstore_db_data:/var/lib/mysql
+      - ./database/bookstore.sql:/docker-entrypoint-initdb.d/bookstore.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p123456"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - bookstore-net
+
+volumes:
+  bookstore_db_data:
+
+networks:
+  bookstore-net:
