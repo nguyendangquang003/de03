@@ -1,0 +1,31 @@
+name: CI/CD Deploy Bookstore to Hosting
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Generate Hosting DB Config
+        run: |
+          cat << 'EOF' > db_secret.php
+          <?php
+          define("PROD_DB_HOST", "sql110.infinityfree.com");
+          define("PROD_DB_NAME", "if0_43722089_bookstore");
+          define("PROD_DB_USER", "${{ secrets.FTP_USERNAME }}");
+          define("PROD_DB_PASS", "${{ secrets.FTP_PASSWORD }}");
+          EOF
+
+      - name: Deploy to Hosting via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
