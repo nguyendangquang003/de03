@@ -12,7 +12,7 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Prepare Hosting Config & Normalize Path
+      - name: Prepare Hosting Config
         id: prep
         env:
           RAW_DIR: ${{ secrets.FTP_SERVER_DIR }}
@@ -20,7 +20,10 @@ jobs:
           RAW_USER: ${{ secrets.FTP_USERNAME }}
           RAW_PASS: ${{ secrets.FTP_PASSWORD }}
         run: |
-          CLEAN_DIR=$(echo "$RAW_DIR" | xargs)
+          CLEAN_HOST=$(printf '%s' "$RAW_HOST" | tr -d ' \t\r\n')
+          CLEAN_USER=$(printf '%s' "$RAW_USER" | tr -d ' \t\r\n')
+          CLEAN_PASS=$(printf '%s' "$RAW_PASS" | tr -d '\r\n')
+          CLEAN_DIR=$(printf '%s' "$RAW_DIR" | tr -d ' \t\r\n')
           CLEAN_DIR="${CLEAN_DIR#/}"
           CLEAN_DIR="${CLEAN_DIR#./}"
           if [ -n "$CLEAN_DIR" ]; then
@@ -28,22 +31,25 @@ jobs:
           else
             CLEAN_DIR="./htdocs/"
           fi
+          echo "server_host=${CLEAN_HOST:-ftpupload.net}" >> "$GITHUB_OUTPUT"
+          echo "server_user=$CLEAN_USER" >> "$GITHUB_OUTPUT"
+          echo "server_pass=$CLEAN_PASS" >> "$GITHUB_OUTPUT"
           echo "server_dir=$CLEAN_DIR" >> "$GITHUB_OUTPUT"
 
           cat << EOF > db_secret.php
           <?php
           define("PROD_DB_HOST", "sql110.infinityfree.com");
           define("PROD_DB_NAME", "if0_43722089_bookstore");
-          define("PROD_DB_USER", "$RAW_USER");
-          define("PROD_DB_PASS", "$RAW_PASS");
+          define("PROD_DB_USER", "$CLEAN_USER");
+          define("PROD_DB_PASS", "$CLEAN_PASS");
           EOF
 
       - name: Deploy to Hosting via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
+          server: ${{ steps.prep.outputs.server_host }}
+          username: ${{ steps.prep.outputs.server_user }}
+          password: ${{ steps.prep.outputs.server_pass }}
           server-dir: ${{ steps.prep.outputs.server_dir }}
           security: loose
           exclude: |
