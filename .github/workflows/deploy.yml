@@ -12,14 +12,30 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      - name: Generate Hosting DB Config
+      - name: Prepare Hosting Config & Normalize Path
+        id: prep
+        env:
+          RAW_DIR: ${{ secrets.FTP_SERVER_DIR }}
+          RAW_HOST: ${{ secrets.FTP_SERVER }}
+          RAW_USER: ${{ secrets.FTP_USERNAME }}
+          RAW_PASS: ${{ secrets.FTP_PASSWORD }}
         run: |
-          cat << 'EOF' > db_secret.php
+          CLEAN_DIR=$(echo "$RAW_DIR" | xargs)
+          CLEAN_DIR="${CLEAN_DIR#/}"
+          CLEAN_DIR="${CLEAN_DIR#./}"
+          if [ -n "$CLEAN_DIR" ]; then
+            CLEAN_DIR="./${CLEAN_DIR%/}/"
+          else
+            CLEAN_DIR="./htdocs/"
+          fi
+          echo "server_dir=$CLEAN_DIR" >> "$GITHUB_OUTPUT"
+
+          cat << EOF > db_secret.php
           <?php
           define("PROD_DB_HOST", "sql110.infinityfree.com");
           define("PROD_DB_NAME", "if0_43722089_bookstore");
-          define("PROD_DB_USER", "${{ secrets.FTP_USERNAME }}");
-          define("PROD_DB_PASS", "${{ secrets.FTP_PASSWORD }}");
+          define("PROD_DB_USER", "$RAW_USER");
+          define("PROD_DB_PASS", "$RAW_PASS");
           EOF
 
       - name: Deploy to Hosting via FTP
@@ -28,5 +44,11 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          server-dir: ${{ steps.prep.outputs.server_dir }}
           security: loose
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/Dockerfile
+            **/docker-compose.yml
+            **/database/**
