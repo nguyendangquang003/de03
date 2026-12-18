@@ -17,10 +17,11 @@ catch(Exception $e)
 <head>
 <link href="css/style.css" rel="stylesheet" type="text/css" />
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<title>Trang chủ....</title>
+<title>Nhà sách trực tuyến - Bookstore</title>
 </head>
 
 <body>
+	<h1 style="text-align:center;">Nhà sách trực tuyến - Bookstore</h1>
 	<div id="container">
     	<?php
 		$sql="select * from sach ";
@@ -33,6 +34,7 @@ catch(Exception $e)
             <div class="book">
             	ID:<?php echo $book["masach"];?><br>
                 Name:<?php echo $book["tensach"];?><br>
+                Giá: <?php echo number_format($book["gia"]);?> đ<br>
                 <img src="image_data/<?php echo $book["hinh"];?>" />
             </div>
             <?php
