@@ -17,11 +17,11 @@ catch(Exception $e)
 <head>
 <link href="css/style.css" rel="stylesheet" type="text/css" />
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-<title>Nhà sách trực tuyến - Bookstore</title>
+<title>Nhà sách trực tuyến  Ca2 - Bookstore</title>
 </head>
 
 <body>
-	<h1 style="text-align:center;">Nhà sách trực tuyến - Bookstore</h1>
+	<h1 style="text-align:center;">Nhà sách trực tuyến Ca2 - Bookstore</h1>
 	<div id="container">
     	<?php
 		$sql="select * from sach ";
